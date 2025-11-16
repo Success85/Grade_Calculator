@@ -1,32 +1,144 @@
-# The pseudo-code for the structure and functions
+import csv
 
-# get a non empty string (prompt) for the assignment name
+class Assignment:
+    """Stores information about each assignment: name, category, grade, weight, and weight."""
 
-# get category (prompt) this category validates FA for Formative Assessment / SA for Summative Assessment
+    def __init__(self, assignment_name, assignment_category, grade, weight):
+        self.assignment_name = assignment_name
+        self.assignment_category = assignment_category.upper()
+        self.grade = grade
+        self.weight = weight
+        self.weighted_grade = (grade / 100) * weight
 
-# get float(prompt, min, max) this validates numeric range of the grade. Ranging from 0 to 100
+#Input validation function
+def get_input_value(prompt_message, data_type=str, valid_score=None, valid_category=None):
+    """
+    Reads and validates user input.
+    Users must type something; empty input is not allowed.
+    """
+    while True:
+        user_input = input(prompt_message).strip()
 
-# calculate_weighted(grade, weight), which returns the value of (grade / 100) * weight
+        # Makes the input required(users must type something in the prompt)
+        if user_input == "":
+            print("Input cannot be empty, please type something.")
+            continue
 
-# calculate total formative assessment = sum(weighted for the assignment where category == 'FA')
+        # STEP 1: Validate the categories(FA/SA)
+        if valid_category:
+            if user_input.upper() not in valid_category:
+                print(f"Invalid choice must be one of: {valid_category}")
+                continue
 
-# calculate total summative assessment = sum(weighted for the assignment where category == 'SA')
+        # STEP 2: Convert to correct data type
+        try:
+            if data_type == float:
+                value = float(user_input)
+            elif data_type == int:
+                value = int(user_input)
+            else:
+                value = user_input.upper()
+        except ValueError:
+            print(f"Error: Please enter a number.")
+            continue
 
-# calculate final grade = sum(total_fa + total_sa)
+        # STEP 3: Validate the score range
+        if valid_score and data_type in (int, float):
+            min_value, max_value = valid_score
 
-# calculate gpa = (final_grade / 100) * 5.0
+            if min_value is not None and value < min_value:
+                print(f"Value cannot be less than {min_value}.")
+                continue
 
-#CALCULATE FOR THE WEIGHTS FOR EACH CATEGORY TO DETERMINE WHETHER THE STUDENT HAS MET THE REQUIREMENTS TO PASS THE COURSE
+            if max_value is not None and value > max_value:
+                print(f"Value cannot be greater than {max_value}.")
+                continue
 
-# calculate total formative assessment weight sum = sum(weights for FA) and total summative assessment weight sum = sum(weights for SA)
+        return value
 
-# determine whether the formative assessment PASS requirements are met (50% of expected formative assessment grade(60) )
-# fa_required = total_fa_weight_sum * 0.5
 
-# determine whether the summative assessment PASS requirements are met (50% of expected summative assessment grade(40) )
-# sa_required = total_sa_weight_sum * 0.5
+def main():
+    """
+    Main program to collect assignments, calculate grades, and save results."""
+    print("\n=== STUDENT GRADE CALCULATOR ===\n")
 
-# print the final results including final grade, gpa, and whether the student has passed or failed based on the criteria in the console 
+    assignments = []
 
-# write the data generate to grades.csv file
+    # Collect assignment details
+    while True:
+        assign_name = input("Enter Assignment Name: ").strip().capitalize()
 
+        category = get_input_value("Enter Category (FA/SA): ", data_type=str, valid_category=["FA", "SA"])
+        grade = get_input_value("Enter Grade (0–100): ", data_type=float, valid_score=(0, 100))
+        weight = get_input_value("Enter Weight: ", data_type=float, valid_score=(0, None))
+
+        # Store the assignment
+        assignments.append(Assignment(assign_name, category, grade, weight))
+
+        cont = input("Add another assignment? (y/n): ").strip().lower()
+        if cont != 'y':
+            break
+
+    # ---- GRADE CALCULATIONS ----
+    total_fa = 0
+    total_sa = 0
+    total_grade = 0
+
+    for assignment in assignments:
+        if assignment.assignment_category == 'FA':
+            total_fa += assignment.weighted_grade
+        elif assignment.assignment_category == 'SA':
+            total_sa += assignment.weighted_grade
+
+    total_grade = total_fa + total_sa
+
+    # Calculation of the GPA on a 5.0 scale
+    gpa = (total_grade / 100) * 5.0
+
+    # Pass/Fail criteria: 50% of each category's total weight
+    total_fa_weight = 0
+    total_sa_weight = 0
+
+    # Loop through all assignments to calculate total weights
+    for assignment in assignments:
+        if assignment.assignment_category == 'FA':
+            total_fa_weight += assignment.weight
+        elif assignment.assignment_category == 'SA':
+            total_sa_weight += assignment.weight
+
+    # Minimum required weight to pass each category (50% of total)
+    fa_required = total_fa_weight / 2
+    sa_required = total_sa_weight / 2
+
+    # Determine pass or fail based on minimum required scores
+    if total_fa >= fa_required and total_sa >= sa_required:
+        status = "PASS"
+    else:
+        status = "FAIL"
+
+    # ---- DISPLAY RESULTS ----
+    print("\n=== FINAL RESULTS ===\n")
+    print(f"Total Formative (FA): {total_fa:.2f}")
+    print(f"Total Summative (SA): {total_sa:.2f}")
+    print("--------------- ")
+    print(f"Total Grade: {total_grade:.2f}")
+    print(f"GPA: {gpa:.2f}")
+    print(f"Status: {status}")
+
+    # ---- SAVE RESULTS TO CSV ----
+    with open("grades.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Assignment", "Category", "Grade", "Weight"])
+        for assignment in assignments:
+            writer.writerow([
+                assignment.assignment_name,
+                assignment.assignment_category,
+                assignment.grade,
+                assignment.weight
+            ])
+
+    print("\n Grades have been successfully saved to grades.csv")
+
+
+if __name__ == "__main__":
+    main()
