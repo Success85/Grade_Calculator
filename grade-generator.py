@@ -24,13 +24,13 @@ def get_input_value(prompt_message, data_type=str, valid_score=None, valid_categ
             print("Input cannot be empty, please type something.")
             continue
 
-        # STEP 1: Validate the categories(FA/SA)
+        # Category validation(FA/SA)
         if valid_category:
             if user_input.upper() not in valid_category:
                 print(f"Invalid choice must be one of: {valid_category}")
                 continue
 
-        # STEP 2: Convert to correct data type
+        # Convert to correct data type
         try:
             if data_type == float:
                 value = float(user_input)
@@ -42,7 +42,7 @@ def get_input_value(prompt_message, data_type=str, valid_score=None, valid_categ
             print(f"Error: Please enter a number.")
             continue
 
-        # STEP 3: Validate the score range
+        # Validate the score range
         if valid_score and data_type in (int, float):
             min_value, max_value = valid_score
 
@@ -55,6 +55,21 @@ def get_input_value(prompt_message, data_type=str, valid_score=None, valid_categ
                 continue
 
         return value
+
+def get_letter_grade(score):
+    """Prints the A-F letter grade."""
+    if score >= 90:
+        return "A"
+    elif score >= 80:
+        return "B"
+    elif score >= 70:
+        return "C"
+    elif score >= 60:
+        return "D"
+    elif score >= 50:
+        return "E"
+    else:
+        return "F"
 
 
 def main():
@@ -116,12 +131,16 @@ def main():
     else:
         status = "FAIL"
 
+    # Determine letter grade
+    letter_grade = get_letter_grade(total_grade)
+
     # ---- DISPLAY RESULTS ----
     print("\n=== FINAL RESULTS ===\n")
     print(f"Total Formative (FA): {total_fa:.2f}")
     print(f"Total Summative (SA): {total_sa:.2f}")
     print("--------------- ")
     print(f"Total Grade: {total_grade:.2f}")
+    print(f"Grade notation: {letter_grade}")
     print(f"GPA: {gpa:.2f}")
     print(f"Status: {status}")
 

@@ -7,11 +7,11 @@ log_file="organizer.log"
 #Create the archive folder if it doesn't exist
 if [ ! -d "$archive_folder" ]; then
     mkdir "$archive_folder"
-    echo "$(date '+%Y-%m-%d %H:%M:%S') - Archive folder created." >> "$log_file"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - Archive folder created." >> "$log_file"c
 fi
 
 #Loop through all CSV files in the current directory
-for file in *.csv; do
+for csv_file in *.csv; do
 
     #Skip if there are no CSV files
     [ -e "$csv_file" ] || continue
@@ -34,3 +34,5 @@ done
 
 #Print a completion message
 echo "All CSV files have been archived successfully!"
+
+
