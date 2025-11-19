@@ -1,5 +1,5 @@
 import csv
-
+                                                           
 class Assignment:
     """Stores information about each assignment: name, category, grade, weight, and weight."""
 
@@ -140,20 +140,21 @@ def main():
     print(f"Total Summative (SA): {total_sa:.2f}")
     print("--------------- ")
     print(f"Total Grade: {total_grade:.2f}")
-    print(f"Grade notation: {letter_grade}")
     print(f"GPA: {gpa:.2f}")
+    print(f"Grade notation: {letter_grade}")
     print(f"Status: {status}")
 
     # ---- SAVE RESULTS TO CSV ----
     with open("grades.csv", "w", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["Assignment", "Category", "Grade", "Weight"])
+        writer.writerow(["Assignment", "Category", "Grade", "Weight", "Weighted Grade"])
         for assignment in assignments:
             writer.writerow([
                 assignment.assignment_name,
                 assignment.assignment_category,
                 assignment.grade,
-                assignment.weight
+                assignment.weight,
+                assignment.weighted_grade
             ])
 
     print("\n Grades have been successfully saved to grades.csv")
@@ -161,3 +162,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
