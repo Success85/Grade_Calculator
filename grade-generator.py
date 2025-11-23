@@ -84,7 +84,7 @@ def main():
         assign_name = input("Enter Assignment Name: ").strip().capitalize()
 
         category = get_input_value("Enter Category (FA/SA): ", data_type=str, valid_category=["FA", "SA"])
-        grade = get_input_value("Enter Grade (0–100): ", data_type=float, valid_score=(0, 100))
+        grade = get_input_value("Enter Grade (0-100): ", data_type=float, valid_score=(0, 100))
         weight = get_input_value("Enter Weight: ", data_type=float, valid_score=(0, None))
 
         # Store the assignment
@@ -94,7 +94,7 @@ def main():
         if cont != 'y':
             break
 
-    # ---- GRADE CALCULATIONS ----
+    # GRADE CALCULATIONS
     total_fa = 0
     total_sa = 0
     total_grade = 0
@@ -134,7 +134,25 @@ def main():
     # Determine letter grade
     letter_grade = get_letter_grade(total_grade)
 
-    # ---- DISPLAY RESULTS ----
+    # Resubmission availability for failed assignments 
+    failed_assignments = [assign for assign in assignments if assign.grade < 50]
+
+    if failed_assignments:
+        # Find the highest weight among the failed assignments
+        highest_weight_failed = max(assign.weight for assign in failed_assignments)
+
+        #  Assignments that share that highest weight
+        top_failed = [
+            assign.assignment_name
+            for assign in failed_assignments
+            if assign.weight == highest_weight_failed
+        ]
+
+        resubmit = top_failed  # this will be a list (1 or many)
+    else:
+        resubmit = None
+
+    # DISPLAY RESULTS
     print("\n=== FINAL RESULTS ===\n")
     print(f"Total Formative (FA): {total_fa:.2f}")
     print(f"Total Summative (SA): {total_sa:.2f}")
@@ -143,11 +161,16 @@ def main():
     print(f"GPA: {gpa:.2f}")
     print(f"Grade notation: {letter_grade}")
     print(f"Status: {status}")
+    if resubmit:
+        print("Available for resubmission: " + ", ".join(resubmit))
+    else:
+        print("Available for resubmission: None")
 
-    # ---- SAVE RESULTS TO CSV ----
+    # SAVE RESULTS TO CSV
     with open("grades.csv", "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["Assignment", "Category", "Grade", "Weight", "Weighted Grade"])
+
         for assignment in assignments:
             writer.writerow([
                 assignment.assignment_name,
@@ -157,9 +180,12 @@ def main():
                 assignment.weighted_grade
             ])
 
-    print("\n Grades have been successfully saved to grades.csv")
+        file.write("\n")
+        file.write(f"Grade notation: {letter_grade}\n")
+        file.write(f"Status: {status}\n")
+        file.write(f"Available for resubmission: {resubmit}\n")
 
+    print("\nGrades have been successfully saved to grades.csv")
 
-if __name__ == "__main__":
-    main()
-
+# Run the program
+main()

@@ -1,1 +1,0 @@
-This an individaul lab assignment(grade calculator) repository.
